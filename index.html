@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b111e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Skácelova" />
+  <title>Brno MHD · Skácelova ↔ 28. října</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <span id="wsBadge" class="badge badge-connecting">PŘIPOJUJI…</span>
+          <span id="obsTime" class="obs-time">--:--</span>
+          <span id="dirTitlePill" class="route-pill">Skácelova → 28. října</span>
+        </div>
+        <div class="top-actions">
+          <button id="btnRefresh" class="icon-btn" title="Obnovit" aria-label="Obnovit">↻</button>
+          <button id="btnSettings" class="icon-btn" title="Nastavení" aria-label="Nastavení">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="iosInstallBanner" class="ios-banner hidden">
+      <div class="ios-banner-text">
+        <b>Nainstaluj na iPhone jako appku:</b> v Safari klepni na <b>Sdílet (□↑)</b> → <b>Přidat na plochu</b>. Pak poběží přes celou obrazovku s vlastní ikonou.
+      </div>
+      <button id="btnDismissIos" class="ios-close" aria-label="Zavřít tip">✕</button>
+    </div>
+
+    <main class="main-content">
+      <!-- KARTA 1: DOMŮ (Skácelova -> Nám. 28. října) -->
+      <section id="tab-return" class="tab-panel active">
+        <div class="walks-row">
+          <div class="stepper-box">
+            <span class="stepper-lbl">Chůze na Skácelovu</span>
+            <div class="stepper-ctrl">
+              <button id="btnSkMinus" class="step-btn" aria-label="Ubírat minutu na Skácelovu">−</button>
+              <span id="valSkMin" class="step-val">0 min</span>
+              <button id="btnSkPlus" class="step-btn" aria-label="Přidat minutu na Skácelovu">+</button>
+            </div>
+          </div>
+          <div class="stepper-box">
+            <span class="stepper-lbl">Pěšky Česká → 28.ř.</span>
+            <div class="stepper-ctrl">
+              <button id="btnRetCeMinus" class="step-btn" aria-label="Ubírat minutu z České">−</button>
+              <span id="valRetCeMin" class="step-val">10 min</span>
+              <button id="btnRetCePlus" class="step-btn" aria-label="Přidat minutu z České">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="retHeroCard" class="hero-card tone-neutral">
+          <div class="hero-kicker">SKÁCELOVA → NÁM. 28. ŘÍJNA</div>
+          <div class="hero-decision">Načítám spoje…</div>
+          <div class="hero-reason">Připojuji živou GPS polohu KORDIS…</div>
+        </div>
+
+        <div id="retStopAlert" class="stop-alert hidden"></div>
+
+        <div class="section-head">
+          <h2>Teď ze Skácelovy</h2>
+          <span id="retSubHint" class="muted">denní i noční rozjezdy</span>
+        </div>
+        <div id="retCompareGrid" class="compare-grid"></div>
+
+        <div class="section-head">
+          <h2>Další spoje ze Skácelovy (příštích 90 min)</h2>
+        </div>
+        <div id="retOptionsList" class="card-list"></div>
+
+        <div class="section-head radar-head">
+          <h2>Živé spoje na trase (67, 12, 3, 5, 9, N93, N99)</h2>
+          <span id="retRadarCount" class="muted">0 vozidel</span>
+        </div>
+        <div id="retRadarList" class="radar-list"></div>
+      </section>
+
+      <!-- KARTA 2: TAM (Nám. 28. října -> Skácelova) -->
+      <section id="tab-outbound" class="tab-panel">
+        <div class="walks-row">
+          <div class="stepper-box">
+            <span class="stepper-lbl">Chůze na 28. října</span>
+            <div class="stepper-ctrl">
+              <button id="btnN28Minus" class="step-btn" aria-label="Ubírat minutu na 28. října">−</button>
+              <span id="valN28Min" class="step-val">0 min</span>
+              <button id="btnN28Plus" class="step-btn" aria-label="Přidat minutu na 28. října">+</button>
+            </div>
+          </div>
+          <div class="stepper-box">
+            <span class="stepper-lbl">Pěšky 28.ř. → Česká</span>
+            <div class="stepper-ctrl">
+              <button id="btnOutCeMinus" class="step-btn" aria-label="Ubírat minutu na Českou">−</button>
+              <span id="valOutCeMin" class="step-val">10 min</span>
+              <button id="btnOutCePlus" class="step-btn" aria-label="Přidat minutu na Českou">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="outHeroCard" class="hero-card tone-neutral">
+          <div class="hero-kicker">NÁM. 28. ŘÍJNA → SKÁCELOVA</div>
+          <div class="hero-decision">Načítám spoje…</div>
+          <div class="hero-reason">Připojuji živou GPS polohu KORDIS…</div>
+        </div>
+
+        <div id="outStopAlert" class="stop-alert hidden"></div>
+
+        <div class="section-head">
+          <h2>Teď z Nám. 28. října</h2>
+          <span id="outSubHint" class="muted">67 vs. 3/5/(9)→12</span>
+        </div>
+        <div id="outCompareGrid" class="compare-grid"></div>
+
+        <div class="section-head">
+          <h2>Další spoje na Skácelovu (příštích 90 min)</h2>
+        </div>
+        <div id="outOptionsList" class="card-list"></div>
+
+        <div class="section-head radar-head">
+          <h2>Živé spoje na trase (67, 3, 5, 9, 12, N93, N99)</h2>
+          <span id="outRadarCount" class="muted">0 vozidel</span>
+        </div>
+        <div id="outRadarList" class="radar-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Směr jízdy">
+      <button class="nav-btn active" data-tab="return">
+        <span class="nav-ico">🏠</span>
+        <span class="nav-lbl">Domů (Skác.→28.ř.)</span>
+      </button>
+      <button class="nav-btn" data-tab="outbound">
+        <span class="nav-ico">🚌</span>
+        <span class="nav-lbl">Tam (28.ř.→Skác.)</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Nastavení & Zastávky</h2>
+        <button id="btnCloseSettings" class="icon-btn" aria-label="Zavřít">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Chůze na Skácelovu (min)</span>
+          <input id="inpWalkSk" type="number" step="1" min="0" max="20" />
+        </label>
+        <label class="field">
+          <span>Chůze na Nám. 28. října (min)</span>
+          <input id="inpWalkN28" type="number" step="1" min="0" max="20" />
+        </label>
+        <label class="field">
+          <span>Pěší chůze Česká ↔ Nám. 28. října (min)</span>
+          <input id="inpWalkCeska" type="number" step="1" min="4" max="25" />
+        </label>
+        <div class="cheat-box">
+          <b>Nástupiště v reálu:</b><br/>
+          • <b>Skácelova → centrum:</b> L12 &amp; N99 ze <b>Z2</b> (šalina), N93 ze <b>Z4</b> (bus +64 m), L67 ze <b>Z6</b>.<br/>
+          • <b>Nám. 28. října → Skácelova:</b> šaliny 3/5/9 &amp; N93 ze <b>Z2</b>, bus L67 ze <b>Z3</b> (+100 m).<br/>
+          • <b>Přestupy:</b> L3↔L12 na Konečného nám. i České je <b>0 m</b> (stejná hrana); po 15:00 jezdí L9 výlukově mimo Českou.
+        </div>
+        <p id="schedValidity" class="settings-status">Platnost JŘ: --</p>
+        <div class="modal-actions">
+          <button id="btnSaveSettings" class="btn-primary">Uložit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

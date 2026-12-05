@@ -1,0 +1,43 @@
+name: Refresh Brno GTFS schedule
+
+on:
+  schedule:
+    - cron: '15 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build schedule.json from fresh KORDIS GTFS
+        run: python3 scripts/build_schedule.py --out schedule.json --days 28
+
+      - name: Verify JS engine and tests
+        run: |
+          node --check engine.js app.js sw.js
+          node scripts/test_engine.mjs
+
+      - name: Commit updated schedule.json if changed
+        run: |
+          if ! git diff --quiet schedule.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add schedule.json
+            git commit -m "chore: refresh Brno GTFS schedule.json"
+            git push
+          else
+            echo "schedule.json unchanged."
+          fi
